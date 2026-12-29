@@ -1,7 +1,0 @@
-name: MacProbe
-on: workflow_dispatch
-jobs:
-  m15:
-    runs-on: macos-15
-    steps:
-      - run: echo ok && sw_vers && xcodebuild -version
