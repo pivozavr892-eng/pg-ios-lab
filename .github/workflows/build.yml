@@ -2,13 +2,23 @@ name: Build PixelGram iOS (Test)
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner label"
+        required: true
+        default: "xcode-27"
+        type: choice
+        options:
+          - xcode-27
+          - macos-26
+          - macos-15
 
 permissions:
   contents: write
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
     timeout-minutes: 180
 
     steps:
@@ -43,9 +53,9 @@ jobs:
         continue-on-error: true
         with:
           path: ~/telegram-bazel-cache
-          key: tg-ios-bazel-macos26-${{ hashFiles('versions.json', 'MODULE.bazel', 'WORKSPACE') }}
+          key: tg-ios-bazel-${{ inputs.runner || 'xcode-27' }}-${{ hashFiles('versions.json', 'MODULE.bazel', 'WORKSPACE') }}
           restore-keys: |
-            tg-ios-bazel-macos26-
+            tg-ios-bazel-${{ inputs.runner || 'xcode-27' }}-
 
       - name: Generate build configuration from secrets
         env:
@@ -127,7 +137,7 @@ jobs:
         continue-on-error: true
         with:
           path: ~/telegram-bazel-cache
-          key: tg-ios-bazel-macos26-${{ hashFiles('versions.json', 'MODULE.bazel', 'WORKSPACE') }}-${{ github.run_number }}
+          key: tg-ios-bazel-${{ inputs.runner || 'xcode-27' }}-${{ hashFiles('versions.json', 'MODULE.bazel', 'WORKSPACE') }}-${{ github.run_number }}
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
